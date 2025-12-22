@@ -1,110 +1,131 @@
-# FHEVM Hardhat Template
+# CryptoYield (FHEVM)
 
-A Hardhat-based template for developing Fully Homomorphic Encryption (FHE) enabled Solidity smart contracts using the
-FHEVM protocol by Zama.
+CryptoYield is a privacy-preserving ETH staking dApp built on Zama FHEVM. The staked amount is stored as encrypted data on-chain, rewards accrue at a fixed rate of **10 mUSDT per ETH per day**, and users can claim rewards at any time. Withdrawals require an on-chain public decryption of the encrypted stake amount and verification of the decryption proof before ETH is released.
 
-## Quick Start
+## Why CryptoYield
 
-For detailed instructions see:
-[FHEVM Hardhat Quick Start Tutorial](https://docs.zama.ai/protocol/solidity-guides/getting-started/quick-start-tutorial)
+Traditional staking exposes user positions and creates a persistent on-chain footprint. CryptoYield solves this by encrypting the stake amount while keeping all operations fully verifiable on-chain. Users keep financial privacy without sacrificing transparency of protocol rules and payouts.
 
-### Prerequisites
+## Advantages
 
-- **Node.js**: Version 20 or higher
-- **npm or yarn/pnpm**: Package manager
+- **On-chain privacy**: staked amounts are encrypted using Zama FHEVM.
+- **Verifiable rewards**: deterministic reward rate with on-chain accounting.
+- **Anytime claims**: users can claim rewards without waiting for lockups.
+- **Secure withdrawals**: public decryption proofs gate the release of ETH.
+- **Clear UX**: the frontend surfaces encrypted balances and user-driven decryption.
 
-### Installation
+## Problems Solved
 
-1. **Install dependencies**
+- **Stake visibility**: hides exact staked amounts from public observers.
+- **Front-run risk**: reduces attack surface tied to visible position sizes.
+- **Data leakage**: prevents third-party analytics from correlating user stakes.
+- **Compliance friction**: avoids manual disclosures by keeping stake size private.
 
-   ```bash
-   npm install
-   ```
+## Core Features
 
-2. **Set up environment variables**
+- Stake ETH with encrypted on-chain accounting.
+- Accrue rewards at a fixed rate (10 mUSDT/ETH/day).
+- Claim rewards at any time without locking.
+- Withdraw staked ETH through public decryption verification.
+- Frontend decryption flow to reveal and display mUSDT balance.
 
-   ```bash
-   npx hardhat vars set MNEMONIC
+## Architecture Overview
 
-   # Set your Infura API key for network access
-   npx hardhat vars set INFURA_API_KEY
+- **Smart contracts**: manage stake, reward accrual, encrypted balances, and decryption proofs.
+- **Zama FHEVM**: provides homomorphic encryption primitives and public decryption flow.
+- **Frontend**: handles wallet connectivity, encrypted balance display, reward claims, and withdrawal flow.
 
-   # Optional: Set Etherscan API key for contract verification
-   npx hardhat vars set ETHERSCAN_API_KEY
-   ```
+## Tech Stack
 
-3. **Compile and test**
+- **Contracts**: Solidity + Hardhat
+- **Privacy**: Zama FHEVM
+- **Frontend**: React + Vite
+- **Wallet**: RainbowKit
+- **On-chain reads**: viem
+- **On-chain writes**: ethers
+- **Package manager**: npm
 
-   ```bash
-   npm run compile
-   npm run test
-   ```
+## Repository Layout
 
-4. **Deploy to local network**
+- `contracts/` smart contracts
+- `deploy/` deployment scripts
+- `tasks/` Hardhat tasks
+- `test/` contract tests
+- `home/` frontend application
 
-   ```bash
-   # Start a local FHEVM-ready node
-   npx hardhat node
-   # Deploy to local network
-   npx hardhat deploy --network localhost
-   ```
+## Prerequisites
 
-5. **Deploy to Sepolia Testnet**
+- Node.js 20+
+- npm
 
-   ```bash
-   # Deploy to Sepolia
-   npx hardhat deploy --network sepolia
-   # Verify contract on Etherscan
-   npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
-   ```
+## Contracts
 
-6. **Test on Sepolia Testnet**
+### Configure `.env`
 
-   ```bash
-   # Once deployed, you can run a simple test on Sepolia.
-   npx hardhat test --network sepolia
-   ```
+- `PRIVATE_KEY` (no mnemonic; a single private key, with or without `0x`)
+- `INFURA_API_KEY`
+- `ETHERSCAN_API_KEY` (optional)
 
-## 📁 Project Structure
+### Compile & test
 
-```
-fhevm-hardhat-template/
-├── contracts/           # Smart contract source files
-│   └── FHECounter.sol   # Example FHE counter contract
-├── deploy/              # Deployment scripts
-├── tasks/               # Hardhat custom tasks
-├── test/                # Test files
-├── hardhat.config.ts    # Hardhat configuration
-└── package.json         # Dependencies and scripts
+```bash
+npm run compile
+npm run test
 ```
 
-## 📜 Available Scripts
+### Deploy locally
 
-| Script             | Description              |
-| ------------------ | ------------------------ |
-| `npm run compile`  | Compile all contracts    |
-| `npm run test`     | Run all tests            |
-| `npm run coverage` | Generate coverage report |
-| `npm run lint`     | Run linting checks       |
-| `npm run clean`    | Clean build artifacts    |
+Start a local node and deploy (requires the deployer private key to exist on the node).
 
-## 📚 Documentation
+```bash
+npx hardhat node
+npx hardhat deploy --network localhost
+```
 
-- [FHEVM Documentation](https://docs.zama.ai/fhevm)
-- [FHEVM Hardhat Setup Guide](https://docs.zama.ai/protocol/solidity-guides/getting-started/setup)
-- [FHEVM Testing Guide](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat/write_test)
-- [FHEVM Hardhat Plugin](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat)
+### Deploy to Sepolia
 
-## 📄 License
+```bash
+npx hardhat deploy --network sepolia
+```
 
-This project is licensed under the BSD-3-Clause-Clear License. See the [LICENSE](LICENSE) file for details.
+## Frontend (`home/`)
 
-## 🆘 Support
+1. Sync addresses + ABI from `deployments/sepolia` into `home/src/config/contracts.ts`:
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/zama-ai/fhevm/issues)
-- **Documentation**: [FHEVM Docs](https://docs.zama.ai)
-- **Community**: [Zama Discord](https://discord.gg/zama)
+```bash
+node scripts/sync-frontend-contracts.js sepolia
+```
 
----
+2. Install and run the frontend:
 
-**Built with ❤️ by the Zama team**
+```bash
+cd home
+npm install
+npm run dev
+```
+
+## Usage Flow
+
+1. Connect a wallet.
+2. Stake ETH; the amount is encrypted and stored on-chain.
+3. Watch rewards accrue and claim at any time.
+4. Trigger public decryption to reveal the stake amount.
+5. Withdraw staked ETH once the decryption proof is verified.
+
+## Security Notes
+
+- The contract relies on Zama FHEVM public decryption for withdrawals.
+- Reward calculations are deterministic and auditable.
+- Never share private keys; use a dedicated deployer key for deployments.
+
+## Future Roadmap
+
+- **Dynamic reward curves** based on utilization and protocol health.
+- **Multi-asset staking** with encrypted balances per asset.
+- **Batch operations** for reward claims and withdrawals.
+- **Enhanced analytics** using privacy-preserving aggregates.
+- **Additional networks** beyond Sepolia for broader testing.
+
+## License
+
+See `LICENSE`.
